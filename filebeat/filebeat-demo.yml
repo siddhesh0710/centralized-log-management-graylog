@@ -1,0 +1,20 @@
+filebeat.inputs:
+  - type: filestream
+    id: graylog-demo-application-json
+    enabled: true
+    paths:
+      - /var/log/demo/application-*.jsonl
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+          overwrite_keys: true
+
+output.logstash:
+  hosts: ["graylog:5044"]
+  loadbalance: false
+  worker: 1
+  compression_level: 3
+
+logging.level: info
+logging.to_stderr: true

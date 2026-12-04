@@ -1,0 +1,48 @@
+# Copy to /etc/filebeat/filebeat.yml on each Linux source server.
+# Replace GRAYLOG_SERVER_IP with the reachable IP or DNS name of the Graylog host.
+filebeat.inputs:
+  # Plain-text Linux and common service logs.
+  - type: filestream
+    id: linux-system-and-service-logs
+    enabled: true
+    paths:
+      - /var/log/syslog
+      - /var/log/auth.log
+      - /var/log/kern.log
+      - /var/log/nginx/*.log
+      - /var/log/apache2/*.log
+    fields:
+      environment: production
+      log_source_type: linux
+    fields_under_root: true
+    prospector.scanner.exclude_files: ['\\.gz$']
+
+  # JSON application logs are decoded into searchable fields.
+  - type: filestream
+    id: linux-json-application-logs
+    enabled: true
+    paths:
+      - /var/log/myapp/*.jsonl
+    parsers:
+      - ndjson:
+          target: ""
+          add_error_key: true
+          overwrite_keys: true
+    fields:
+      environment: production
+      log_source_type: application
+    fields_under_root: true
+
+output.logstash:
+  hosts: ["GRAYLOG_SERVER_IP:5044"]
+  loadbalance: false
+  worker: 1
+  compression_level: 3
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7
+  permissions: 0640

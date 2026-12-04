@@ -1,0 +1,8 @@
+cluster.name: graylog-lab
+node.name: graylog-opensearch-01
+network.host: 0.0.0.0
+discovery.type: single-node
+path.repo:
+  - /mnt/snapshots
+plugins.security.disabled: true
+action.auto_create_index: false
